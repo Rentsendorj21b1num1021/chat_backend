@@ -13,3 +13,27 @@ curl -X POST http://localhost:8080/register \
 curl -X POST http://localhost:8080/login \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com","password":"123456"}'
+
+Table users {
+  user_id int [pk, increment]
+  username varchar(50) [not null, unique]
+  email varchar(100) [not null, unique]
+  password_hash varchar(255) [not null]
+  created_at timestamp [default: `now()`]
+}
+
+Table messages {
+  message_id int [pk, increment]
+  sender_id int [ref: > users.user_id]
+  recipient_id int [ref: > users.user_id]
+  content text [not null]
+  timestamp timestamp [default: `now()`]
+}
+
+Table message_receipts {
+  receipt_id int [pk, increment]
+  message_id int [ref: > messages.message_id]
+  user_id int [ref: > users.user_id]
+  status enum('sent','delivered','read') [default: 'sent']
+  timestamp timestamp [default: `now()`]
+}
